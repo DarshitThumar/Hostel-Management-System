@@ -1,0 +1,368 @@
+@import "tailwindcss";
+
+/* CSS Custom Properties for Design System */
+:root {
+  /* Light theme colors */
+  --color-background: 210 40% 98%;
+  --color-foreground: 215 28% 17%;
+  --color-card: 210 40% 96%;
+  --color-card-foreground: 215 28% 17%;
+  --color-popover: 210 40% 96%;
+  --color-popover-foreground: 215 28% 17%;
+  --color-primary: 186 100% 50%;
+  --color-primary-foreground: 0 0% 100%;
+  --color-secondary: 178 60% 55%;
+  --color-secondary-foreground: 0 0% 100%;
+  --color-muted: 210 40% 85%;
+  --color-muted-foreground: 215 20% 50%;
+  --color-accent: 186 100% 50%;
+  --color-accent-foreground: 0 0% 100%;
+  --color-destructive: 0 84.2% 60.2%;
+  --color-destructive-foreground: 210 40% 98%;
+  --color-border: 210 40% 85%;
+  --color-input: 210 40% 90%;
+  --color-ring: 186 100% 50%;
+
+  /* Custom colors for professional cool palette */
+  --color-cyan-400: 186 100% 50%;
+  --color-cyan-500: 186 100% 46%;
+  --color-teal-500: 178 60% 55%;
+  --color-teal-600: 178 60% 46%;
+  --color-blue-600: 217 91% 60%;
+  --color-blue-700: 217 91% 50%;
+
+  /* Border radius */
+  --radius: 0.75rem;
+
+  /* Custom gradients and shadows */
+  --gradient-primary: linear-gradient(135deg, #06b6d4 0%, #0d9488 100%);
+  --gradient-secondary: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
+  --gradient-accent: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);
+  --shadow-soft: 0 2px 15px rgba(6, 182, 212, 0.1);
+  --shadow-medium: 0 4px 25px rgba(6, 182, 212, 0.15);
+  --shadow-strong: 0 8px 40px rgba(6, 182, 212, 0.2);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dark {
+  /* Dark theme colors - Professional cool palette */
+  --color-background: 15 23% 12%;
+  --color-foreground: 210 40% 96%;
+  --color-card: 20 25% 16%;
+  --color-card-foreground: 210 40% 96%;
+  --color-popover: 20 25% 16%;
+  --color-popover-foreground: 210 40% 96%;
+  --color-primary: 186 100% 50%;
+  --color-primary-foreground: 15 23% 12%;
+  --color-secondary: 178 60% 55%;
+  --color-secondary-foreground: 15 23% 12%;
+  --color-muted: 215 35% 35%;
+  --color-muted-foreground: 215 20% 70%;
+  --color-accent: 186 100% 50%;
+  --color-accent-foreground: 15 23% 12%;
+  --color-destructive: 0 75% 55%;
+  --color-destructive-foreground: 210 40% 96%;
+  --color-border: 215 35% 40%;
+  --color-input: 215 35% 35%;
+  --color-ring: 186 100% 60%;
+
+  /* Dark mode gradients */
+  --gradient-primary: linear-gradient(135deg, #0d9488 0%, #0ea5e9 100%);
+  --gradient-secondary: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+  --gradient-accent: linear-gradient(135deg, #06b6d4 0%, #0ea5e9 100%);
+  --shadow-soft: 0 2px 15px rgba(6, 182, 212, 0.15);
+  --shadow-medium: 0 4px 25px rgba(6, 182, 212, 0.2);
+  --shadow-strong: 0 8px 40px rgba(6, 182, 212, 0.25);
+}
+
+/* No @theme block - using standard Tailwind colors */
+
+/* Base Styles */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-feature-settings: "rlig" 1, "calt" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: hsl(var(--color-background));
+  color: hsl(var(--color-foreground));
+}
+
+/* Component Styles */
+/* Enhanced Cards */
+.card {
+  background: hsl(var(--color-card));
+  color: hsl(var(--color-card-foreground));
+  box-shadow: var(--shadow-soft);
+  border-radius: 0.75rem;
+  border: 1px solid hsl(var(--color-border));
+  backdrop-filter: blur(8px);
+  transition: var(--transition);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-medium);
+  transform: translateY(-2px);
+}
+
+.card-gradient {
+  background: var(--gradient-primary);
+  color: white;
+  box-shadow: var(--shadow-strong);
+  border-radius: 0.75rem;
+  border: none;
+}
+
+/* Enhanced Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  border: none;
+  cursor: pointer;
+  outline: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:focus {
+  outline: 2px solid hsl(var(--color-ring));
+  outline-offset: 2px;
+}
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--gradient-primary);
+    color: white;
+  }
+
+  .btn-secondary {
+    background: hsl(var(--color-secondary));
+    color: hsl(var(--color-secondary-foreground));
+  }
+
+  .btn-outline {
+    border: 1px solid hsl(var(--color-border));
+    background: hsl(var(--color-background));
+    color: hsl(var(--color-foreground));
+  }
+
+  .btn-ghost {
+    color: hsl(var(--color-foreground));
+  }
+
+  .btn-ghost:hover {
+    background: hsl(var(--color-accent));
+    color: hsl(var(--color-accent-foreground));
+  }
+
+  /* Form Elements */
+  .form-input {
+    display: flex;
+    height: 2.5rem;
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid hsl(var(--color-border));
+    background: hsl(var(--color-background));
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+    color: hsl(var(--color-foreground));
+    transition: colors 0.2s;
+  }
+
+  .form-input:focus {
+    outline: none;
+    border-color: hsl(var(--color-ring));
+    box-shadow: 0 0 0 2px hsl(var(--color-ring) / 0.2);
+  }
+
+  .form-input:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .form-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: hsl(var(--color-foreground));
+  }
+
+  /* Animations */
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-in-out;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.4s ease-out;
+  }
+
+  .animate-bounce-in {
+    animation: bounceIn 0.6s ease-out;
+  }
+
+  /* Loading States */
+  .loading-shimmer {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  /* Glass Effect */
+  .glass {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .glass-dark {
+    background: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(0, 0, 0, 0.2);
+  }
+
+  /* Stats Cards */
+  .stats-card {
+    background: hsl(var(--color-card));
+    color: hsl(var(--color-card-foreground));
+    box-shadow: var(--shadow-soft);
+    border-radius: 0.75rem;
+    border: 1px solid hsl(var(--color-border));
+    backdrop-filter: blur(8px);
+    padding: 1.5rem;
+    animation: fadeIn 0.5s ease-in-out;
+    transition: var(--transition);
+  }
+
+  .stats-card:hover {
+    box-shadow: var(--shadow-medium);
+    transform: translateY(-2px);
+  }
+
+  .stats-card .value {
+    font-size: 1.875rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+
+  .stats-card .label {
+    font-size: 0.875rem;
+    color: hsl(var(--color-muted-foreground));
+  }
+
+  /* Table Styles */
+  .table {
+    width: 100%;
+    font-size: 0.875rem;
+  }
+
+  .table th {
+    height: 3rem;
+    padding: 0 1rem;
+    text-align: left;
+    font-weight: 500;
+    color: hsl(var(--color-muted-foreground));
+  }
+
+  .table td {
+    padding: 1rem;
+    vertical-align: middle;
+  }
+
+  .table tr {
+    border-bottom: 1px solid hsl(var(--color-border) / 0.5);
+    transition: background-color 0.2s;
+  }
+
+  .table tr:hover {
+    background: hsl(var(--color-muted) / 0.5);
+  }
+
+/* Keyframe Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Responsive Utilities */
+@media (max-width: 768px) {
+  .card:hover {
+    transform: none;
+  }
+
+  .stats-card .value {
+    font-size: 1.5rem;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--color-muted));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--color-muted-foreground) / 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--color-muted-foreground) / 0.5);
+}
+
