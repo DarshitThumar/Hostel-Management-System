@@ -15,6 +15,9 @@ const createStudentValidator = [
     .withMessage("Invalid phone"),
   body("course").isString().trim().isLength({ min: 2, max: 60 }).withMessage("Invalid course"),
   body("feesStatus").optional().isIn(["Paid", "Pending"]).withMessage("Invalid feesStatus"),
+  body("feesAmount").optional({ nullable: true }).isNumeric(),
+  body("feesFromDate").optional({ nullable: true }).isISO8601(),
+  body("feesToDate").optional({ nullable: true }).isISO8601(),
 ];
 
 const listStudentsValidator = [
@@ -32,6 +35,9 @@ const updateStudentValidator = [
   body("phone").optional().isString().trim().isLength({ min: 6, max: 20 }).withMessage("Invalid phone"),
   body("course").optional().isString().trim().isLength({ min: 2, max: 60 }).withMessage("Invalid course"),
   body("feesStatus").optional().isIn(["Paid", "Pending"]).withMessage("Invalid feesStatus"),
+  body("feesAmount").optional({ nullable: true }).isNumeric(),
+  body("feesFromDate").optional({ nullable: true }).isISO8601(),
+  body("feesToDate").optional({ nullable: true }).isISO8601(),
 ];
 
 module.exports = {

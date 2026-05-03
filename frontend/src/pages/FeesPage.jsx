@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getStudents, updateStudent } from "../services/studentsApi.js";
+import Modal from "../components/Modal.jsx";
 
 export default function FeesPage() {
   const [students, setStudents] = useState([]);
@@ -13,6 +14,7 @@ export default function FeesPage() {
   const [search, setSearch] = useState("");
   const [feesFilter, setFeesFilter] = useState(""); // Paid / Pending / ""
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [paymentModalData, setPaymentModalData] = useState(null);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 400);
@@ -49,13 +51,18 @@ export default function FeesPage() {
   const hasPrev = page > 1;
   const hasNext = page < pagination.totalPages;
 
-  const toggleFees = useCallback(
+  const markPending = useCallback(
     async (student) => {
-      const nextStatus = student.feesStatus === "Paid" ? "Pending" : "Paid";
+      if (!window.confirm("Mark as Pending? This will clear payment details.")) return;
       setLoading(true);
       setError("");
       try {
-        await updateStudent(student._id, { feesStatus: nextStatus });
+        await updateStudent(student._id, { 
+          feesStatus: "Pending",
+          feesAmount: null,
+          feesFromDate: null,
+          feesToDate: null
+        });
         await load();
       } catch (err) {
         setError(err?.response?.data?.message || "Failed to update fees status");
@@ -65,6 +72,31 @@ export default function FeesPage() {
     },
     [load]
   );
+
+  const handleMarkPaid = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const feesAmount = fd.get("amount");
+    const feesFromDate = fd.get("fromDate");
+    const feesToDate = fd.get("toDate");
+
+    setLoading(true);
+    setError("");
+    try {
+      await updateStudent(paymentModalData._id, {
+        feesStatus: "Paid",
+        feesAmount: Number(feesAmount),
+        feesFromDate,
+        feesToDate
+      });
+      setPaymentModalData(null);
+      await load();
+    } catch (err) {
+      setError(err?.response?.data?.message || "Failed to mark as paid");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const headerRight = useMemo(() => {
     return (
@@ -134,7 +166,8 @@ export default function FeesPage() {
               <tr>
                 <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Student</th>
                 <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Course</th>
-                <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Fees</th>
+                <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Fees Status</th>
+                <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Details</th>
                 <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Action</th>
               </tr>
             </thead>
@@ -173,9 +206,26 @@ export default function FeesPage() {
                         {s.feesStatus}
                       </span>
                     </td>
+                    <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-300">
+                      {s.feesStatus === "Paid" && s.feesAmount ? (
+                        <>
+                          <div className="font-semibold text-slate-800 dark:text-slate-100">
+                            ₹{s.feesAmount}
+                          </div>
+                          {s.feesFromDate && s.feesToDate && (
+                            <div className="text-xs">
+                              {new Date(s.feesFromDate).toLocaleDateString()} -{" "}
+                              {new Date(s.feesToDate).toLocaleDateString()}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <span className="text-slate-400">-</span>
+                      )}
+                    </td>
                     <td className="px-4 py-3 text-sm">
                       <button
-                        onClick={() => toggleFees(s)}
+                        onClick={() => s.feesStatus === "Paid" ? markPending(s) : setPaymentModalData(s)}
                         className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-200"
                       >
                         Mark {s.feesStatus === "Paid" ? "Pending" : "Paid"}
@@ -214,6 +264,67 @@ export default function FeesPage() {
           </div>
         </div>
       </div>
+
+      <Modal open={!!paymentModalData} onClose={() => setPaymentModalData(null)} title="Mark Fees as Paid">
+        {paymentModalData && (
+          <form onSubmit={handleMarkPaid} className="space-y-4">
+            <div className="mb-4 rounded-lg bg-slate-50 p-3 dark:bg-slate-800/50">
+              <div className="font-semibold">{paymentModalData.name}</div>
+              <div className="text-sm text-slate-500">{paymentModalData.course}</div>
+            </div>
+            
+            <div>
+              <label className="mb-1 block text-sm font-medium">Amount Paid</label>
+              <input
+                name="amount"
+                type="number"
+                required
+                min="0"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+                placeholder="e.g. 5000"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="mb-1 block text-sm font-medium">From Date</label>
+                <input
+                  name="fromDate"
+                  type="date"
+                  required
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium">To Date</label>
+                <input
+                  name="toDate"
+                  type="date"
+                  required
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+                />
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setPaymentModalData(null)}
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {loading ? "Saving..." : "Save Payment"}
+              </button>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 }

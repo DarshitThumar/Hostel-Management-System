@@ -59,28 +59,28 @@ export default function SettingsPage() {
       </div>
 
       {/* Settings Form */}
-      <div className="group relative overflow-hidden rounded-2xl bg-white p-8 shadow-xl transition-all duration-300 hover:shadow-2xl">
-        <div className="absolute inset-0 bg-linear-to-br from-slate-50/50 to-slate-100/30"></div>
+      <div className="group relative overflow-hidden rounded-2xl bg-white p-8 shadow-xl transition-all duration-300 hover:shadow-2xl dark:bg-slate-900/50 dark:backdrop-blur-xl">
+        <div className="absolute inset-0 bg-linear-to-br from-slate-50/50 to-slate-100/30 dark:from-slate-900/20 dark:to-slate-800/20"></div>
         <div className="relative">
           {/* Form */}
           <form className="space-y-8" onSubmit={onSubmit}>
             <div className="space-y-6">
               {/* Current Password */}
               <div className="space-y-2">
-                <label className="text-lg font-semibold text-slate-900">Current Password</label>
+                <label className="text-lg font-semibold text-slate-900 dark:text-white">Current Password</label>
                 <div className="relative">
                   <input
                     type={showCurrentPassword ? "text" : "password"}
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-slate-50/80 px-4 py-3 pr-12 text-slate-900 placeholder-slate-500 shadow-sm transition-all focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                    className="w-full rounded-xl border border-slate-300 bg-slate-50/80 px-4 py-3 pr-12 text-slate-900 placeholder-slate-500 shadow-sm transition-all focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 dark:border-slate-700/50 dark:bg-slate-800/40 dark:text-slate-100 dark:focus:border-cyan-500 dark:focus:bg-slate-800/60"
                     placeholder="Enter current password"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 transition-colors dark:text-slate-400 dark:hover:text-slate-300"
                   >
                     {showCurrentPassword ? (
                       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -98,13 +98,13 @@ export default function SettingsPage() {
 
               {/* New Password */}
               <div className="space-y-2">
-                <label className="text-lg font-semibold text-slate-900">New Password</label>
+                <label className="text-lg font-semibold text-slate-900 dark:text-white">New Password</label>
                 <div className="relative">
                   <input
                     type={showNewPassword ? "text" : "password"}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-slate-50/80 px-4 py-3 pr-12 text-slate-900 placeholder-slate-500 shadow-sm transition-all focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                    className="w-full rounded-xl border border-slate-300 bg-slate-50/80 px-4 py-3 pr-12 text-slate-900 placeholder-slate-500 shadow-sm transition-all focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 dark:border-slate-700/50 dark:bg-slate-800/40 dark:text-slate-100 dark:focus:border-cyan-500 dark:focus:bg-slate-800/60"
                     placeholder="Enter new password"
                     required
                     minLength={6}
@@ -112,7 +112,7 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 transition-colors dark:text-slate-400 dark:hover:text-slate-300"
                   >
                     {showNewPassword ? (
                       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -131,7 +131,7 @@ export default function SettingsPage() {
 
             {/* Error */}
             {error && (
-              <div className="animate-slide-up rounded-xl border border-red-200 bg-red-50 p-6 text-red-800 shadow-sm">
+              <div className="animate-slide-up rounded-xl border border-red-200 bg-red-50 p-6 text-red-800 shadow-sm dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-200">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/20">
                     <span className="text-xl">⚠️</span>
@@ -146,7 +146,7 @@ export default function SettingsPage() {
 
             {/* Success */}
             {success && (
-              <div className="animate-slide-up rounded-xl border border-green-200 bg-green-50 p-6 text-green-800 shadow-sm">
+              <div className="animate-slide-up rounded-xl border border-green-200 bg-green-50 p-6 text-green-800 shadow-sm dark:border-green-900/40 dark:bg-green-950/30 dark:text-green-200">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-500/20">
                     <span className="text-xl">✅</span>

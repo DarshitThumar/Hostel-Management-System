@@ -90,10 +90,12 @@ async function updateStudent(req, res, next) {
     const hostelId = req.hostelId;
     const { id } = req.params;
 
-    const allowedUpdates = ["name", "email", "phone", "course", "feesStatus"];
+    const allowedUpdates = ["name", "email", "phone", "course", "feesStatus", "feesAmount", "feesFromDate", "feesToDate"];
     const update = {};
     for (const key of allowedUpdates) {
       if (req.body[key] !== undefined) update[key] = req.body[key];
+      // explicitly allow setting to null to clear them
+      if (req.body[key] === null) update[key] = null;
     }
 
     if (Object.keys(update).length === 0) {
