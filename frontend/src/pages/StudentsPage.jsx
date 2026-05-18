@@ -8,6 +8,9 @@ const initialForm = {
   phone: "",
   course: "",
   feesStatus: "Pending",
+  feesAmount: "",
+  feesFromDate: "",
+  feesToDate: "",
 };
 
 export default function StudentsPage() {
@@ -86,6 +89,9 @@ export default function StudentsPage() {
       phone: student.phone || "",
       course: student.course || "",
       feesStatus: student.feesStatus || "Pending",
+      feesAmount: student.feesAmount || "",
+      feesFromDate: student.feesFromDate ? new Date(student.feesFromDate).toISOString().split("T")[0] : "",
+      feesToDate: student.feesToDate ? new Date(student.feesToDate).toISOString().split("T")[0] : "",
     });
     setFormError("");
     setFormOpen(true);
@@ -103,6 +109,16 @@ export default function StudentsPage() {
         course: form.course,
         feesStatus: form.feesStatus,
       };
+
+      if (form.feesStatus === "Paid") {
+        payload.feesAmount = Number(form.feesAmount) || 0;
+        payload.feesFromDate = form.feesFromDate || null;
+        payload.feesToDate = form.feesToDate || null;
+      } else {
+        payload.feesAmount = null;
+        payload.feesFromDate = null;
+        payload.feesToDate = null;
+      }
 
       if (editingId) {
         await updateStudent(editingId, payload);
@@ -221,44 +237,53 @@ export default function StudentsPage() {
           </div>
         ) : null}
 
-        <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-          <table className="min-w-[860px] w-full border-collapse">
-            <thead className="bg-slate-50 text-left text-sm dark:bg-slate-900">
+        <div className="mt-5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <table className="w-full border-collapse">
+            <thead className="hidden md:table-header-group bg-slate-50 text-left text-sm dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Name</th>
                 <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Email</th>
                 <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Phone</th>
                 <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Course</th>
-                <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">
-                  Fees
-                </th>
-                <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">
-                  Assigned Room
-                </th>
+                <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Fees</th>
+                <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Assigned Room</th>
                 <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white dark:bg-slate-950/30">
+            <tbody className="block md:table-row-group divide-y divide-slate-100 bg-white dark:bg-slate-950/30 dark:divide-slate-800/50">
               {loading ? (
-                <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">
+                <tr className="block md:table-row">
+                  <td colSpan={7} className="block md:table-cell px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">
                     Loading...
                   </td>
                 </tr>
               ) : students.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">
+                <tr className="block md:table-row">
+                  <td colSpan={7} className="block md:table-cell px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">
                     No students found for this hostel.
                   </td>
                 </tr>
               ) : (
                 students.map((s) => (
-                  <tr key={s._id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                    <td className="px-4 py-3 text-sm text-slate-800 dark:text-slate-100">{s.name}</td>
-                    <td className="px-4 py-3 text-sm text-slate-800 dark:text-slate-100">{s.email}</td>
-                    <td className="px-4 py-3 text-sm text-slate-800 dark:text-slate-100">{s.phone}</td>
-                    <td className="px-4 py-3 text-sm text-slate-800 dark:text-slate-100">{s.course}</td>
-                    <td className="px-4 py-3 text-sm">
+                  <tr key={s._id} className="block md:table-row hover:bg-slate-50/60 dark:hover:bg-slate-800/40 p-4 md:p-0">
+                    <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 border-b md:border-none border-slate-100 dark:border-slate-800/50 text-sm text-slate-800 dark:text-slate-100">
+                      <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Name</span>
+                      <span className="font-semibold md:font-normal">{s.name}</span>
+                    </td>
+                    <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 border-b md:border-none border-slate-100 dark:border-slate-800/50 text-sm text-slate-800 dark:text-slate-100">
+                      <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Email</span>
+                      <span>{s.email}</span>
+                    </td>
+                    <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 border-b md:border-none border-slate-100 dark:border-slate-800/50 text-sm text-slate-800 dark:text-slate-100">
+                      <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Phone</span>
+                      <span>{s.phone}</span>
+                    </td>
+                    <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 border-b md:border-none border-slate-100 dark:border-slate-800/50 text-sm text-slate-800 dark:text-slate-100">
+                      <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Course</span>
+                      <span>{s.course}</span>
+                    </td>
+                    <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 border-b md:border-none border-slate-100 dark:border-slate-800/50 text-sm">
+                      <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Fees</span>
                       <span
                         className={[
                           "inline-flex rounded-full px-2 py-1 text-xs font-semibold",
@@ -270,20 +295,22 @@ export default function StudentsPage() {
                         {s.feesStatus}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-slate-800 dark:text-slate-100">
-                      {s.assignedRoom?.roomNumber || "-"}
+                    <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 border-b md:border-none border-slate-100 dark:border-slate-800/50 text-sm text-slate-800 dark:text-slate-100">
+                      <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Room</span>
+                      <span>{s.assignedRoom?.roomNumber || "-"}</span>
                     </td>
-                    <td className="px-4 py-3 text-sm">
+                    <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 text-sm mt-2 md:mt-0">
+                      <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Actions</span>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => openEdit(s)}
-                          className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-200"
+                          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-200 shadow-sm"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => doDelete(s._id)}
-                          className="rounded-lg border border-red-200 bg-white px-2 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-50 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-200"
+                          className="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-200 shadow-sm"
                         >
                           Delete
                         </button>
@@ -389,6 +416,44 @@ export default function StudentsPage() {
               <option value="Pending">Pending</option>
             </select>
           </div>
+
+          {form.feesStatus === "Paid" && (
+            <>
+              <div>
+                <label className="mb-1 block text-sm font-medium">Amount Paid</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={form.feesAmount}
+                  onChange={(e) => setForm((f) => ({ ...f, feesAmount: e.target.value }))}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+                  required
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-sm font-medium">From Date</label>
+                  <input
+                    type="date"
+                    value={form.feesFromDate}
+                    onChange={(e) => setForm((f) => ({ ...f, feesFromDate: e.target.value }))}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium">To Date</label>
+                  <input
+                    type="date"
+                    value={form.feesToDate}
+                    onChange={(e) => setForm((f) => ({ ...f, feesToDate: e.target.value }))}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+                    required
+                  />
+                </div>
+              </div>
+            </>
+          )}
 
           <div className="flex items-center gap-3 pt-2">
             <button

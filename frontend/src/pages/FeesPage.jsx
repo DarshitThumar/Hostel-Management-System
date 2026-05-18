@@ -160,9 +160,9 @@ export default function FeesPage() {
           </div>
         ) : null}
 
-        <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-          <table className="min-w-[740px] w-full border-collapse">
-            <thead className="bg-slate-50 text-left text-sm dark:bg-slate-900">
+        <div className="mt-5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <table className="w-full border-collapse">
+            <thead className="hidden md:table-header-group bg-slate-50 text-left text-sm dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Student</th>
                 <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Course</th>
@@ -171,30 +171,37 @@ export default function FeesPage() {
                 <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white dark:bg-slate-950/30">
+            <tbody className="block md:table-row-group divide-y divide-slate-100 bg-white dark:bg-slate-950/30 dark:divide-slate-800/50">
               {loading ? (
-                <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">
+                <tr className="block md:table-row">
+                  <td colSpan={5} className="block md:table-cell px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">
                     Loading...
                   </td>
                 </tr>
               ) : students.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">
+                <tr className="block md:table-row">
+                  <td colSpan={5} className="block md:table-cell px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">
                     No students found.
                   </td>
                 </tr>
               ) : (
                 students.map((s) => (
-                  <tr key={s._id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                    <td className="px-4 py-3">
-                      <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                        {s.name}
+                  <tr key={s._id} className="block md:table-row hover:bg-slate-50/60 dark:hover:bg-slate-800/40 p-4 md:p-0">
+                    <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 border-b md:border-none border-slate-100 dark:border-slate-800/50">
+                      <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Student</span>
+                      <div className="text-right md:text-left">
+                        <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                          {s.name}
+                        </div>
+                        <div className="text-xs text-slate-600 dark:text-slate-300">{s.email}</div>
                       </div>
-                      <div className="text-xs text-slate-600 dark:text-slate-300">{s.email}</div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-200">{s.course}</td>
-                    <td className="px-4 py-3 text-sm">
+                    <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 border-b md:border-none border-slate-100 dark:border-slate-800/50 text-sm text-slate-700 dark:text-slate-200">
+                      <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Course</span>
+                      <span>{s.course}</span>
+                    </td>
+                    <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 border-b md:border-none border-slate-100 dark:border-slate-800/50 text-sm">
+                      <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Fees Status</span>
                       <span
                         className={[
                           "inline-flex rounded-full px-2 py-1 text-xs font-semibold",
@@ -206,27 +213,31 @@ export default function FeesPage() {
                         {s.feesStatus}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-300">
-                      {s.feesStatus === "Paid" && s.feesAmount ? (
-                        <>
-                          <div className="font-semibold text-slate-800 dark:text-slate-100">
-                            ₹{s.feesAmount}
-                          </div>
-                          {s.feesFromDate && s.feesToDate && (
-                            <div className="text-xs">
-                              {new Date(s.feesFromDate).toLocaleDateString()} -{" "}
-                              {new Date(s.feesToDate).toLocaleDateString()}
+                    <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 border-b md:border-none border-slate-100 dark:border-slate-800/50 text-sm text-slate-600 dark:text-slate-300">
+                      <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Details</span>
+                      <div className="text-right md:text-left">
+                        {s.feesStatus === "Paid" && s.feesAmount ? (
+                          <>
+                            <div className="font-semibold text-slate-800 dark:text-slate-100">
+                              ₹{s.feesAmount}
                             </div>
-                          )}
-                        </>
-                      ) : (
-                        <span className="text-slate-400">-</span>
-                      )}
+                            {s.feesFromDate && s.feesToDate && (
+                              <div className="text-xs">
+                                {new Date(s.feesFromDate).toLocaleDateString()} -{" "}
+                                {new Date(s.feesToDate).toLocaleDateString()}
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <span className="text-slate-400">-</span>
+                        )}
+                      </div>
                     </td>
-                    <td className="px-4 py-3 text-sm">
+                    <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 text-sm mt-2 md:mt-0">
+                      <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Action</span>
                       <button
                         onClick={() => s.feesStatus === "Paid" ? markPending(s) : setPaymentModalData(s)}
-                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-200"
+                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-200 shadow-sm"
                       >
                         Mark {s.feesStatus === "Paid" ? "Pending" : "Paid"}
                       </button>

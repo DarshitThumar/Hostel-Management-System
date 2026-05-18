@@ -18,7 +18,7 @@ const router = express.Router();
  *   description: Room management (hostel-scoped)
  */
 
-router.use(authMiddleware, attachHostelMiddleware);
+router.use(authMiddleware.requireAdmin, attachHostelMiddleware);
 
 /**
  * @swagger

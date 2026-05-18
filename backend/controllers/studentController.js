@@ -20,6 +20,9 @@ async function createStudent(req, res, next) {
       phone: req.body.phone,
       course: req.body.course,
       feesStatus: req.body.feesStatus || "Pending",
+      feesAmount: req.body.feesAmount,
+      feesFromDate: req.body.feesFromDate,
+      feesToDate: req.body.feesToDate,
       hostel: hostelId,
       assignedRoom: null,
     };

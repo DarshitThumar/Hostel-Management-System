@@ -1,5 +1,5 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { useContext, useState } from "react";
+import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
+import { useContext, useState, useEffect } from "react";
 import { ThemeContext } from "../context/ThemeContext.jsx";
 import { AuthContext } from "../context/AuthContext.jsx";
 
@@ -7,7 +7,13 @@ export default function DashboardLayout() {
   const theme = useContext(ThemeContext);
   const auth = useContext(AuthContext);
   const navigate = useNavigate();
+  const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setIsMobileOpen(false);
+  }, [location.pathname]);
 
   const navigation = [
     {
@@ -35,6 +41,24 @@ export default function DashboardLayout() {
       color: "from-cyan-600 to-blue-700",
     },
     {
+      to: "/complaints",
+      label: "Complaints",
+      icon: "🎫",
+      color: "from-orange-500 to-red-600",
+    },
+    {
+      to: "/mess-menu",
+      label: "Mess Menu",
+      icon: "🍽️",
+      color: "from-amber-500 to-orange-600",
+    },
+    {
+      to: "/notices",
+      label: "Notices",
+      icon: "📢",
+      color: "from-purple-500 to-pink-600",
+    },
+    {
       to: "/settings",
       label: "Settings",
       icon: "⚙️",
@@ -57,10 +81,48 @@ export default function DashboardLayout() {
         ></div>
       </div>
 
-      <div className="relative flex min-h-screen mx-auto max-w-7xl">
+      <div className="relative flex min-h-screen mx-auto max-w-7xl pt-16 lg:pt-0">
+        {/* Mobile Header */}
+        <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 p-3 flex items-center justify-between shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 text-white rounded-xl bg-gradient-to-br from-cyan-400 to-teal-500 shadow-sm">
+              <span className="text-xl">🏨</span>
+            </div>
+            <div className="font-bold text-slate-800 dark:text-white truncate">
+              {auth.hostelName || "Hostel HMS"}
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => theme.toggleTheme()}
+              className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-amber-500 dark:text-amber-300"
+            >
+              {theme.theme === "dark" ? "☀️" : "🌙"}
+            </button>
+            <button
+              onClick={() => setIsMobileOpen(true)}
+              className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-cyan-600 dark:text-cyan-400"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Overlay */}
+        {isMobileOpen && (
+          <div 
+            className="fixed inset-0 bg-slate-900/50 z-40 lg:hidden backdrop-blur-sm transition-opacity"
+            onClick={() => setIsMobileOpen(false)}
+          ></div>
+        )}
+
         {/* Enhanced Sidebar */}
         <aside
-          className={`hidden h-screen overflow-y-auto border-r border-slate-200/60 bg-white/60 backdrop-blur-2xl dark:border-slate-800 dark:bg-slate-900/70 lg:block shadow-2xl scrollbar-thin scrollbar-track-transparent scrollbar-thumb-cyan-400/30 transition-all duration-300 sticky top-0 ${collapsed ? "w-20" : "w-72"}`}
+          className={`fixed inset-y-0 left-0 z-50 h-screen overflow-y-auto border-r border-slate-200/60 bg-white/95 backdrop-blur-2xl dark:border-slate-800 dark:bg-slate-900/95 lg:bg-white/60 lg:dark:bg-slate-900/70 shadow-2xl scrollbar-thin scrollbar-track-transparent scrollbar-thumb-cyan-400/30 transition-all duration-300 lg:sticky lg:top-0 lg:translate-x-0 lg:z-auto ${
+            isMobileOpen ? "translate-x-0" : "-translate-x-full"
+          } ${collapsed ? "lg:w-20 w-72" : "w-72"}`}
         >
           <div className="flex flex-col h-full">
             {/* Enhanced Header */}
@@ -85,14 +147,14 @@ export default function DashboardLayout() {
                     </div>
                   )}
                 </div>
-                <div className="flex items-center gap-2 flex-col space-y-2 flex-shrink-0">
+                <div className="hidden lg:flex items-center gap-2 flex-col space-y-2 flex-shrink-0">
                   <button
                     onClick={() => theme.toggleTheme()}
                     className={`rounded-full text-xs font-bold shadow transition-colors flex items-center justify-center ${
                       collapsed
                         ? "h-10 w-10 bg-slate-100 text-amber-500 hover:bg-slate-200 dark:bg-slate-700/60 dark:text-amber-300 dark:hover:bg-slate-600"
                         : "h-8 w-8 bg-slate-100 text-amber-500 hover:bg-slate-200 dark:bg-slate-700/60 dark:text-amber-300 dark:hover:bg-slate-600"
-                    }`}
+                      }`}
                     title={theme.theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
                   >
                     {theme.theme === "dark" ? "☀️" : "🌙"}
@@ -103,10 +165,20 @@ export default function DashboardLayout() {
                       collapsed
                         ? "h-10 w-10 bg-slate-100 text-cyan-600 hover:bg-slate-200 dark:bg-slate-700/60 dark:text-cyan-400 dark:hover:bg-slate-600"
                         : "h-8 w-8 bg-slate-100 text-cyan-600 hover:bg-slate-200 dark:bg-slate-700/60 dark:text-cyan-400 dark:hover:bg-slate-600"
-                    }`}
+                      }`}
                     title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
                   >
                     {collapsed ? "▶" : "◀"}
+                  </button>
+                </div>
+                <div className="lg:hidden flex items-center flex-shrink-0">
+                  <button
+                    onClick={() => setIsMobileOpen(false)}
+                    className="p-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-700/60 dark:text-slate-300 dark:hover:bg-slate-600"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
                   </button>
                 </div>
               </div>
@@ -119,10 +191,10 @@ export default function DashboardLayout() {
                   key={item.to}
                   to={item.to}
                   className={({ isActive }) =>
-                    `group relative flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 overflow-hidden ${
+                    `group relative flex items-center ${collapsed ? "justify-center px-0" : "gap-3 px-4"} rounded-xl py-3 text-sm font-semibold transition-all duration-200 overflow-hidden ${
                       isActive
-                        ? `bg-linear-to-r ${item.color} text-white shadow-lg shadow-cyan-500/20`
-                        : "text-slate-600 hover:bg-slate-100 hover:shadow-sm dark:text-slate-300 dark:hover:bg-slate-700/50"
+                      ? `bg-linear-to-r ${item.color} text-white shadow-lg shadow-cyan-500/20`
+                      : "text-slate-600 hover:bg-slate-100 hover:shadow-sm dark:text-slate-300 dark:hover:bg-slate-700/50"
                     }`
                   }
                   style={{ animationDelay: `${index * 0.08}s` }}
@@ -134,7 +206,7 @@ export default function DashboardLayout() {
                           isActive
                             ? "bg-white/20"
                             : "bg-slate-50 group-hover:bg-white dark:bg-slate-800 dark:group-hover:bg-slate-700"
-                        }`}
+                          }`}
                       >
                         <span className="text-xl">{item.icon}</span>
                       </div>
@@ -149,7 +221,7 @@ export default function DashboardLayout() {
                             isActive
                               ? "bg-white/60"
                               : "bg-slate-300 opacity-0 group-hover:opacity-100 dark:bg-slate-400"
-                          }`}
+                            }`}
                         ></div>
                       )}
 
@@ -191,7 +263,7 @@ export default function DashboardLayout() {
                   collapsed
                     ? "border-cyan-200 bg-cyan-50 text-cyan-700 hover:bg-cyan-100 hover:border-cyan-300 dark:border-cyan-600/40 dark:bg-cyan-600/20 dark:text-cyan-300 dark:hover:bg-cyan-600/30"
                     : "border-cyan-200 bg-cyan-50 text-cyan-700 hover:bg-cyan-100 dark:border-cyan-700/40 dark:bg-cyan-900/30 dark:text-cyan-300 dark:hover:bg-cyan-900/40"
-                }`}
+                  }`}
               >
                 {collapsed ? "⇦" : "Logout"}
               </button>

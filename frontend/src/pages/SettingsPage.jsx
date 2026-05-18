@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { api } from "../services/api";
 
 export default function SettingsPage() {
@@ -9,6 +9,23 @@ export default function SettingsPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const [monthlyFee, setMonthlyFee] = useState("");
+  const [feeSubmitting, setFeeSubmitting] = useState(false);
+  const [feeError, setFeeError] = useState("");
+  const [feeSuccess, setFeeSuccess] = useState("");
+
+  useEffect(() => {
+    async function loadSettings() {
+      try {
+        const res = await api.get("/api/admin/settings");
+        setMonthlyFee(res.data?.data?.monthlyFee || 0);
+      } catch (err) {
+        console.error("Failed to load settings", err);
+      }
+    }
+    loadSettings();
+  }, []);
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -175,6 +192,97 @@ export default function SettingsPage() {
                   <>
                     <span>🔒</span>
                     <span>Update Password</span>
+                  </>
+                )}
+              </div>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      {/* Hostel Settings Form */}
+      <div className="group relative overflow-hidden rounded-2xl bg-white p-8 shadow-xl transition-all duration-300 hover:shadow-2xl dark:bg-slate-900/50 dark:backdrop-blur-xl">
+        <div className="absolute inset-0 bg-linear-to-br from-slate-50/50 to-slate-100/30 dark:from-slate-900/20 dark:to-slate-800/20"></div>
+        <div className="relative">
+          <form className="space-y-8" onSubmit={async (e) => {
+            e.preventDefault();
+            setFeeError("");
+            setFeeSuccess("");
+            setFeeSubmitting(true);
+            try {
+              await api.put("/api/admin/settings", { monthlyFee });
+              setFeeSuccess("Hostel settings updated successfully");
+            } catch (err) {
+              setFeeError(err?.response?.data?.message || "Failed to update hostel settings");
+            } finally {
+              setFeeSubmitting(false);
+            }
+          }}>
+            <div className="space-y-6">
+              <h2 className="text-2xl font-bold text-slate-800 dark:text-white">Hostel Settings</h2>
+              
+              <div className="space-y-2">
+                <label className="text-lg font-semibold text-slate-900 dark:text-white">Monthly Fee</label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    value={monthlyFee}
+                    onChange={(e) => setMonthlyFee(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 bg-slate-50/80 px-4 py-3 text-slate-900 placeholder-slate-500 shadow-sm transition-all focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 dark:border-slate-700/50 dark:bg-slate-800/40 dark:text-slate-100 dark:focus:border-cyan-500 dark:focus:bg-slate-800/60"
+                    placeholder="Enter monthly fee"
+                    required
+                    min={0}
+                  />
+                </div>
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  This fee will be used to calculate payments when students pay via their dashboard.
+                </p>
+              </div>
+            </div>
+
+            {feeError && (
+              <div className="animate-slide-up rounded-xl border border-red-200 bg-red-50 p-6 text-red-800 shadow-sm dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-200">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/20">
+                    <span className="text-xl">⚠️</span>
+                  </div>
+                  <div>
+                    <div className="font-semibold">Error</div>
+                    <p className="mt-1 text-sm opacity-90">{feeError}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {feeSuccess && (
+              <div className="animate-slide-up rounded-xl border border-green-200 bg-green-50 p-6 text-green-800 shadow-sm dark:border-green-900/40 dark:bg-green-950/30 dark:text-green-200">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-500/20">
+                    <span className="text-xl">✅</span>
+                  </div>
+                  <div>
+                    <div className="font-semibold">Success</div>
+                    <p className="mt-1 text-sm opacity-90">{feeSuccess}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <button
+              disabled={feeSubmitting}
+              className="group relative w-full overflow-hidden rounded-xl bg-linear-to-r from-blue-500 to-indigo-600 px-8 py-4 text-lg font-semibold text-white shadow-xl shadow-blue-500/20 transition-all duration-300 hover:shadow-2xl hover:shadow-blue-500/40 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
+            >
+              <div className="absolute inset-0 bg-black/10"></div>
+              <div className="relative flex items-center justify-center gap-3">
+                {feeSubmitting ? (
+                  <>
+                    <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                    <span>Saving...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>💾</span>
+                    <span>Save Hostel Settings</span>
                   </>
                 )}
               </div>

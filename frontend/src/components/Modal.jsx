@@ -36,7 +36,7 @@ export default function Modal({ open, title, children, onClose, size = "md", var
 
       {/* Modal */}
       <div className={`relative mx-auto mt-16 w-[95%] ${sizeClasses[size]} animate-bounce-in`}>
-        <div className={`glass rounded-3xl border ${variantClasses[variant]} p-8 shadow-2xl backdrop-blur-2xl`}>
+        <div className={`rounded-3xl border ${variantClasses[variant]} p-8 shadow-2xl backdrop-blur-2xl`}>
           {/* Enhanced Header */}
           <div className="flex items-center justify-between gap-4 border-b border-slate-200/60 pb-6 dark:border-slate-700/60">
             <div className="flex items-center gap-4">

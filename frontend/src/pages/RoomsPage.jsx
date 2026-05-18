@@ -228,9 +228,9 @@ export default function RoomsPage() {
           </div>
         ) : null}
 
-        <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-          <table className="min-w-[820px] w-full border-collapse">
-            <thead className="bg-slate-50 text-left text-sm dark:bg-slate-900">
+        <div className="mt-5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <table className="w-full border-collapse">
+            <thead className="hidden md:table-header-group bg-slate-50 text-left text-sm dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Room</th>
                 <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Capacity</th>
@@ -240,16 +240,16 @@ export default function RoomsPage() {
                 <th className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white dark:bg-slate-950/30">
+            <tbody className="block md:table-row-group divide-y divide-slate-100 bg-white dark:bg-slate-950/30 dark:divide-slate-800/50">
               {loading ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">
+                <tr className="block md:table-row">
+                  <td colSpan={6} className="block md:table-cell px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">
                     Loading...
                   </td>
                 </tr>
               ) : rooms.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">
+                <tr className="block md:table-row">
+                  <td colSpan={6} className="block md:table-cell px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">
                     No rooms found.
                   </td>
                 </tr>
@@ -261,15 +261,21 @@ export default function RoomsPage() {
                   const canAssign = occupiedSeats < capacity;
 
                   return (
-                    <tr key={r._id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                      <td className="px-4 py-3 text-sm font-semibold text-slate-800 dark:text-slate-100">
-                        {r.roomNumber}
+                    <tr key={r._id} className="block md:table-row hover:bg-slate-50/60 dark:hover:bg-slate-800/40 p-4 md:p-0">
+                      <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 border-b md:border-none border-slate-100 dark:border-slate-800/50 text-sm font-semibold text-slate-800 dark:text-slate-100">
+                        <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Room</span>
+                        <span>{r.roomNumber}</span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-200">{r.capacity}</td>
-                      <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-200">
-                        {occupiedSeats}
+                      <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 border-b md:border-none border-slate-100 dark:border-slate-800/50 text-sm text-slate-700 dark:text-slate-200">
+                        <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Capacity</span>
+                        <span>{r.capacity}</span>
                       </td>
-                      <td className="px-4 py-3 text-sm">
+                      <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 border-b md:border-none border-slate-100 dark:border-slate-800/50 text-sm text-slate-700 dark:text-slate-200">
+                        <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Occupied Seats</span>
+                        <span>{occupiedSeats}</span>
+                      </td>
+                      <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 border-b md:border-none border-slate-100 dark:border-slate-800/50 text-sm">
+                        <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Available Seats</span>
                         <span
                           className={[
                             "inline-flex rounded-full px-2 py-1 text-xs font-semibold",
@@ -281,21 +287,23 @@ export default function RoomsPage() {
                           {Number(r.availableSeats || 0)}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-200">
-                        {occupancy}%
+                      <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 border-b md:border-none border-slate-100 dark:border-slate-800/50 text-sm text-slate-700 dark:text-slate-200">
+                        <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Occupancy</span>
+                        <span>{occupancy}%</span>
                       </td>
-                      <td className="px-4 py-3 text-sm">
+                      <td className="flex justify-between md:table-cell items-center px-4 py-2 md:py-3 text-sm mt-2 md:mt-0">
+                        <span className="md:hidden font-medium text-slate-500 dark:text-slate-400">Actions</span>
                         <div className="flex items-center gap-2">
                           <button
                             disabled={!canAssign}
                             onClick={() => openAssign(r)}
-                            className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-200"
+                            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-200 shadow-sm"
                           >
                             Assign
                           </button>
                           <button
                             onClick={() => doDeleteRoom(r._id)}
-                            className="rounded-lg border border-red-200 bg-white px-2 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-50 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-200"
+                            className="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-200 shadow-sm"
                           >
                             Delete
                           </button>
@@ -440,11 +448,14 @@ export default function RoomsPage() {
                 <option value="" disabled>
                   Select a student
                 </option>
-                {studentsDropdown.map((s) => (
-                  <option key={s._id} value={s._id}>
-                    {s.name} ({s.course})
-                  </option>
-                ))}
+                {studentsDropdown.map((s) => {
+                  const roomStatus = s.assignedRoom ? `Assigned: ${s.assignedRoom.roomNumber}` : "Not Assigned";
+                  return (
+                    <option key={s._id} value={s._id}>
+                      {s.name} ({s.course}) - [{roomStatus}]
+                    </option>
+                  );
+                })}
               </select>
             )}
           </div>

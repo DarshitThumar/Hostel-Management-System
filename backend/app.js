@@ -6,11 +6,15 @@ const rateLimit = require("express-rate-limit");
 const swaggerUi = require("swagger-ui-express");
 
 const authRoutes = require("./routes/authRoutes");
+const studentAuthRoutes = require("./routes/studentAuthRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const analyticsRoutes = require("./routes/analyticsRoutes");
 const studentRoutes = require("./routes/studentRoutes");
 const roomRoutes = require("./routes/roomRoutes");
 const assignmentRoutes = require("./routes/assignmentRoutes");
+const complaintRoutes = require("./routes/complaintRoutes");
+const messMenuRoutes = require("./routes/messMenuRoutes");
+const noticeRoutes = require("./routes/noticeRoutes");
 
 const { swaggerSpec } = require("./config/swagger");
 const { errorMiddleware, notFoundHandler } = require("./middleware/errorMiddleware");
@@ -41,12 +45,16 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/auth/student", studentAuthRoutes);
 app.use("/api/admin", adminRoutes);
 
 app.use("/api/students", studentRoutes);
 app.use("/api/rooms", roomRoutes);
 app.use("/api/assignments", assignmentRoutes);
 app.use("/api/analytics", analyticsRoutes);
+app.use("/api/complaints", complaintRoutes);
+app.use("/api/mess-menu", messMenuRoutes);
+app.use("/api/notices", noticeRoutes);
 
 app.use(notFoundHandler);
 app.use(errorMiddleware);

@@ -23,16 +23,26 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem("hm_token"));
   const [hostelId, setHostelId] = useState(() => localStorage.getItem("hm_hostelId") || null);
   const [hostelName, setHostelName] = useState(() => localStorage.getItem("hm_hostelName") || "Hostel HMS");
+  const [userRole, setUserRole] = useState(() => localStorage.getItem("hm_userRole") || null);
+  
   const [admin, setAdmin] = useState(() => {
     const savedAdmin = localStorage.getItem("hm_admin");
     return savedAdmin ? JSON.parse(savedAdmin) : null;
   });
+  
+  const [student, setStudent] = useState(() => {
+    const savedStudent = localStorage.getItem("hm_student");
+    return savedStudent ? JSON.parse(savedStudent) : null;
+  });
+
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!token) {
       setHostelId(null);
       setAdmin(null);
+      setStudent(null);
+      setUserRole(null);
       setLoading(false);
       return;
     }
@@ -43,8 +53,11 @@ export function AuthProvider({ children }) {
     setHostelId(pHostelId);
     setHostelName(localStorage.getItem("hm_hostelName") || "Hostel HMS");
 
-    // We don't need full admin record client-side; token payload is enough.
-    setAdmin((existing) => existing || { id: payload?.adminId || null });
+    if (payload?.studentId) {
+      setUserRole("student");
+    } else if (payload?.adminId) {
+      setUserRole("admin");
+    }
 
     setLoading(false);
   }, [token]);
@@ -55,9 +68,13 @@ export function AuthProvider({ children }) {
     setHostelId(null);
     setHostelName("Hostel HMS");
     setAdmin(null);
+    setStudent(null);
+    setUserRole(null);
     localStorage.removeItem("hm_hostelId");
     localStorage.removeItem("hm_hostelName");
     localStorage.removeItem("hm_admin");
+    localStorage.removeItem("hm_student");
+    localStorage.removeItem("hm_userRole");
   }, []);
 
   const login = useCallback(async (username, password) => {
@@ -68,10 +85,35 @@ export function AuthProvider({ children }) {
     setAdmin(adminInfo || { id: adminInfo?.id || null, username: adminInfo?.username || "Admin" });
     setHostelId(hId || null);
     setHostelName(hostelInfo?.name || "Hostel HMS");
+    setUserRole("admin");
 
     localStorage.setItem("hm_hostelId", hId || "");
     localStorage.setItem("hm_hostelName", hostelInfo?.name || "Hostel HMS");
     localStorage.setItem("hm_admin", JSON.stringify(adminInfo || { id: adminInfo?.id || null }));
+    localStorage.setItem("hm_userRole", "admin");
+
+    return res.data;
+  }, []);
+
+  const sendStudentOtp = useCallback(async (email) => {
+    const res = await api.post("/api/auth/student/send-otp", { email });
+    return res.data;
+  }, []);
+
+  const studentLogin = useCallback(async (email, otp) => {
+    const res = await api.post("/api/auth/student/login", { email, otp });
+    const { token: jwtToken, student: studentInfo, hostel: hostelInfo } = res.data;
+    setStoredToken(jwtToken);
+    setToken(jwtToken);
+    setStudent(studentInfo);
+    setHostelId(hostelInfo?.id || null);
+    setHostelName(hostelInfo?.name || "Hostel HMS");
+    setUserRole("student");
+
+    localStorage.setItem("hm_hostelId", hostelInfo?.id || "");
+    localStorage.setItem("hm_hostelName", hostelInfo?.name || "Hostel HMS");
+    localStorage.setItem("hm_student", JSON.stringify(studentInfo));
+    localStorage.setItem("hm_userRole", "student");
 
     return res.data;
   }, []);
@@ -89,10 +131,12 @@ export function AuthProvider({ children }) {
     setAdmin(adminInfo || { id: adminInfo?.id || null, username: adminInfo?.username || "Admin" });
     setHostelId(hId || null);
     setHostelName(hostelInfo?.name || "Hostel HMS");
+    setUserRole("admin");
 
     localStorage.setItem("hm_hostelId", hId || "");
     localStorage.setItem("hm_hostelName", hostelInfo?.name || "Hostel HMS");
     localStorage.setItem("hm_admin", JSON.stringify(adminInfo || { id: adminInfo?.id || null }));
+    localStorage.setItem("hm_userRole", "admin");
 
     return res.data;
   }, []);
@@ -103,13 +147,17 @@ export function AuthProvider({ children }) {
       hostelId,
       hostelName,
       admin,
+      student,
+      userRole,
       loading,
       login,
+      sendStudentOtp,
+      studentLogin,
       register,
       logout,
       isAuthenticated: Boolean(token),
     }),
-    [token, hostelId, hostelName, admin, loading, login, register, logout]
+    [token, hostelId, hostelName, admin, student, userRole, loading, login, sendStudentOtp, studentLogin, register, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

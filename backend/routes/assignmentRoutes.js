@@ -14,7 +14,7 @@ const router = express.Router();
  *   description: Assign room to student (capacity-safe, hostel-scoped)
  */
 
-router.use(authMiddleware, attachHostelMiddleware);
+router.use(authMiddleware.requireAdmin, attachHostelMiddleware);
 
 /**
  * @swagger

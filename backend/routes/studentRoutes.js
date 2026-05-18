@@ -19,7 +19,7 @@ const router = express.Router();
  *   description: Student CRUD (hostel-scoped)
  */
 
-router.use(authMiddleware, attachHostelMiddleware);
+router.use(authMiddleware.requireAdmin, attachHostelMiddleware);
 
 /**
  * @swagger

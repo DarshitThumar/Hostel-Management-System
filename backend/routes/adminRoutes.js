@@ -40,11 +40,61 @@ const router = express.Router();
  */
 router.post(
   "/change-password",
-  authMiddleware,
+  authMiddleware.requireAdmin,
   attachHostelMiddleware,
   changePasswordValidator,
   validateRequest,
   adminController.changePassword
+);
+
+/**
+ * @swagger
+ * /api/admin/settings:
+ *   get:
+ *     tags: [Admin]
+ *     summary: Get hostel settings
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Settings fetched successfully
+ *       401:
+ *         description: Unauthorized
+ */
+router.get(
+  "/settings",
+  authMiddleware.requireAdmin,
+  attachHostelMiddleware,
+  adminController.getSettings
+);
+
+/**
+ * @swagger
+ * /api/admin/settings:
+ *   put:
+ *     tags: [Admin]
+ *     summary: Update hostel settings
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               monthlyFee: { type: number }
+ *     responses:
+ *       200:
+ *         description: Settings updated successfully
+ *       401:
+ *         description: Unauthorized
+ */
+router.put(
+  "/settings",
+  authMiddleware.requireAdmin,
+  attachHostelMiddleware,
+  adminController.updateSettings
 );
 
 module.exports = router;

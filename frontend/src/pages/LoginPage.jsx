@@ -9,16 +9,32 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [loginType, setLoginType] = useState("student"); // Default to student
+  const [studentStep, setStudentStep] = useState(1);
+  const [otp, setOtp] = useState("");
 
   async function onSubmit(e) {
     e.preventDefault();
     setError("");
     setSubmitting(true);
     try {
-      await auth.login(username, password);
-      navigate("/dashboard", { replace: true });
+      if (loginType === "admin") {
+        await auth.login(username, password);
+        navigate("/dashboard", { replace: true });
+      } else {
+        if (studentStep === 1) {
+          const res = await auth.sendStudentOtp(username); // username is email here
+          setStudentStep(2);
+          if (res?.testOtp) {
+            alert(`TESTING MODE: Your OTP is ${res.testOtp}\n(Normally this would only be in your email)`);
+          }
+        } else {
+          await auth.studentLogin(username, otp);
+          navigate("/student/dashboard", { replace: true });
+        }
+      }
     } catch (err) {
-      setError(err?.response?.data?.message || "Login failed");
+      setError(err?.response?.data?.message || "Operation failed");
     } finally {
       setSubmitting(false);
     }
@@ -56,50 +72,112 @@ export default function LoginPage() {
                 Welcome Back
               </h1>
               <p className="text-slate-600 text-lg dark:text-blue-100">
-                Sign in to your hostel dashboard
+                Sign in to your hostel account
               </p>
-              <div className="mt-4 flex items-center justify-center gap-2">
-                <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse dark:bg-green-400"></div>
-                <span className="text-sm text-slate-500 dark:text-blue-200">Secure Admin Access</span>
+              
+              <div className="mt-6 flex bg-slate-200/50 dark:bg-slate-800/50 p-1 rounded-xl">
+                <button
+                  onClick={() => setLoginType("student")}
+                  className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${
+                    loginType === "student"
+                      ? "bg-white dark:bg-slate-700 shadow-sm text-blue-600 dark:text-blue-400"
+                      : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                  }`}
+                >
+                  Student
+                </button>
+                <button
+                  onClick={() => setLoginType("admin")}
+                  className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${
+                    loginType === "admin"
+                      ? "bg-white dark:bg-slate-700 shadow-sm text-blue-600 dark:text-blue-400"
+                      : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                  }`}
+                >
+                  Admin
+                </button>
               </div>
             </div>
 
             {/* Form */}
             <form className="relative mt-8 space-y-6" onSubmit={onSubmit}>
               <div className="space-y-5">
-                <div className="group">
-                  <label className="block text-sm font-semibold text-slate-700 mb-2 dark:text-white">Username</label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 bg-white/50 px-4 py-3 text-slate-800 placeholder-slate-400 outline-none transition-all duration-300 focus:border-blue-500/80 focus:bg-white focus:shadow-lg focus:shadow-blue-500/20 dark:border-slate-700/50 dark:bg-slate-800/40 dark:text-slate-100 dark:focus:bg-slate-800/60"
-                      placeholder="Enter your username"
-                      required
-                    />
-                    <div className="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-white/60">
-                      👤
+                
+                {/* Admin Flow */}
+                {loginType === "admin" && (
+                  <>
+                    <div className="group">
+                      <label className="block text-sm font-semibold text-slate-700 mb-2 dark:text-white">Username</label>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          value={username}
+                          onChange={(e) => setUsername(e.target.value)}
+                          className="w-full rounded-xl border border-slate-300 bg-white/50 px-4 py-3 text-slate-800 placeholder-slate-400 outline-none transition-all duration-300 focus:border-blue-500/80 focus:bg-white focus:shadow-lg focus:shadow-blue-500/20 dark:border-slate-700/50 dark:bg-slate-800/40 dark:text-slate-100 dark:focus:bg-slate-800/60"
+                          placeholder="Enter your username"
+                          required
+                        />
+                        <div className="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-white/60">👤</div>
+                      </div>
                     </div>
-                  </div>
-                </div>
+                    <div className="group">
+                      <label className="block text-sm font-semibold text-slate-700 mb-2 dark:text-white">Password</label>
+                      <div className="relative">
+                        <input
+                          type="password"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          className="w-full rounded-xl border border-slate-300 bg-white/50 px-4 py-3 text-slate-800 placeholder-slate-400 outline-none transition-all duration-300 focus:border-blue-500/80 focus:bg-white focus:shadow-lg focus:shadow-blue-500/20 dark:border-slate-700/50 dark:bg-slate-800/40 dark:text-slate-100 dark:focus:bg-slate-800/60"
+                          placeholder="Enter your password"
+                          required
+                        />
+                        <div className="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-white/60">🔒</div>
+                      </div>
+                    </div>
+                  </>
+                )}
 
-                <div className="group">
-                  <label className="block text-sm font-semibold text-slate-700 mb-2 dark:text-white">Password</label>
-                  <div className="relative">
-                    <input
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 bg-white/50 px-4 py-3 text-slate-800 placeholder-slate-400 outline-none transition-all duration-300 focus:border-blue-500/80 focus:bg-white focus:shadow-lg focus:shadow-blue-500/20 dark:border-slate-700/50 dark:bg-slate-800/40 dark:text-slate-100 dark:focus:bg-slate-800/60"
-                      placeholder="Enter your password"
-                      required
-                    />
-                    <div className="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-white/60">
-                      🔒
+                {/* Student Flow */}
+                {loginType === "student" && studentStep === 1 && (
+                  <div className="group">
+                    <label className="block text-sm font-semibold text-slate-700 mb-2 dark:text-white">Email Address</label>
+                    <div className="relative">
+                      <input
+                        type="email"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 bg-white/50 px-4 py-3 text-slate-800 placeholder-slate-400 outline-none transition-all duration-300 focus:border-blue-500/80 focus:bg-white focus:shadow-lg focus:shadow-blue-500/20 dark:border-slate-700/50 dark:bg-slate-800/40 dark:text-slate-100 dark:focus:bg-slate-800/60"
+                        placeholder="student@example.com"
+                        required
+                      />
+                      <div className="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-white/60">✉️</div>
                     </div>
                   </div>
-                </div>
+                )}
+
+                {loginType === "student" && studentStep === 2 && (
+                  <div className="group">
+                    <label className="block text-sm font-semibold text-slate-700 mb-2 dark:text-white">Enter OTP</label>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={otp}
+                        onChange={(e) => setOtp(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 bg-white/50 px-4 py-3 text-slate-800 placeholder-slate-400 outline-none transition-all duration-300 focus:border-blue-500/80 focus:bg-white focus:shadow-lg focus:shadow-blue-500/20 dark:border-slate-700/50 dark:bg-slate-800/40 dark:text-slate-100 dark:focus:bg-slate-800/60 tracking-widest text-center text-lg"
+                        placeholder="------"
+                        maxLength={6}
+                        required
+                      />
+                      <div className="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-white/60">🔑</div>
+                    </div>
+                    <div className="mt-3 text-center">
+                      <button type="button" onClick={() => setStudentStep(1)} className="text-sm text-blue-600 hover:underline dark:text-blue-400">
+                        Change Email Address
+                      </button>
+                    </div>
+                  </div>
+                )}
+
               </div>
 
               {/* Error */}
@@ -125,41 +203,49 @@ export default function LoginPage() {
                   {submitting ? (
                     <>
                       <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                      <span>Signing in...</span>
+                      <span>Processing...</span>
                     </>
                   ) : (
                     <>
-                      <span>🚀</span>
-                      <span>Sign In</span>
+                      <span>{loginType === "student" && studentStep === 1 ? "✉️" : "🚀"}</span>
+                      <span>
+                        {loginType === "admin" ? "Sign In" 
+                          : studentStep === 1 ? "Send OTP" 
+                          : "Verify & Sign In"}
+                      </span>
                     </>
                   )}
                 </div>
               </button>
             </form>
 
-            {/* Footer */}
-            <div className="relative mt-8 text-center">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-slate-200 dark:border-white/20"></div>
-              </div>
-              <div className="relative flex justify-center">
-                <span className="bg-white px-4 text-sm text-slate-500 dark:bg-transparent dark:text-blue-200">
-                  <span className="dark:bg-slate-900 dark:px-2 rounded-lg">or</span>
-                </span>
-              </div>
-            </div>
+            {loginType === "admin" && (
+              <>
+                {/* Footer */}
+                <div className="relative mt-8 text-center">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-slate-200 dark:border-white/20"></div>
+                  </div>
+                  <div className="relative flex justify-center">
+                    <span className="bg-white px-4 text-sm text-slate-500 dark:bg-transparent dark:text-blue-200">
+                      <span className="dark:bg-slate-900 dark:px-2 rounded-lg">or</span>
+                    </span>
+                  </div>
+                </div>
 
-            <div className="mt-6 text-center">
-              <p className="text-slate-600 dark:text-blue-100">
-                New admin?{" "}
-                <Link
-                  className="font-bold text-blue-600 underline decoration-2 underline-offset-2 transition-all duration-300 hover:text-blue-700 hover:decoration-blue-700 dark:text-white dark:hover:text-blue-200 dark:hover:decoration-blue-200"
-                  to="/register"
-                >
-                  Create account
-                </Link>
-              </p>
-            </div>
+                <div className="mt-6 text-center">
+                  <p className="text-slate-600 dark:text-blue-100">
+                    New admin?{" "}
+                    <Link
+                      className="font-bold text-blue-600 underline decoration-2 underline-offset-2 transition-all duration-300 hover:text-blue-700 hover:decoration-blue-700 dark:text-white dark:hover:text-blue-200 dark:hover:decoration-blue-200"
+                      to="/register"
+                    >
+                      Create account
+                    </Link>
+                  </p>
+                </div>
+              </>
+            )}
           </div>
 
           {/* Bottom decorative elements */}

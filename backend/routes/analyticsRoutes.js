@@ -12,7 +12,7 @@ const router = express.Router();
  *   description: Real-time (polled) analytics, filtered by hostelId
  */
 
-router.use(authMiddleware, attachHostelMiddleware);
+router.use(authMiddleware.requireAdmin, attachHostelMiddleware);
 
 /**
  * @swagger

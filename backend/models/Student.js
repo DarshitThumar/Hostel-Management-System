@@ -13,6 +13,8 @@ const studentSchema = new mongoose.Schema(
     feesFromDate: { type: Date },
     feesToDate: { type: Date },
     assignedRoom: { type: mongoose.Schema.Types.ObjectId, ref: "Room", default: null },
+    otp: { type: String, default: null },
+    otpExpires: { type: Date, default: null },
     hostel: { type: mongoose.Schema.Types.ObjectId, ref: "Hostel", required: true },
   },
   { timestamps: true }
@@ -22,6 +24,7 @@ studentSchema.index({ email: 1, hostel: 1 }, { unique: true });
 
 studentSchema.set("toJSON", {
   transform: (_, ret) => {
+    delete ret.otp;
     return ret;
   },
 });

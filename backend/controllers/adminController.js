@@ -27,5 +27,42 @@ async function changePassword(req, res, next) {
   }
 }
 
-module.exports = { changePassword };
+async function getSettings(req, res, next) {
+  try {
+    const { hostelId } = req;
+    const Hostel = require("../models/Hostel");
+    const hostel = await Hostel.findById(hostelId);
+    if (!hostel) return next(new AppError("Hostel not found", 404));
+
+    return res.json({ success: true, data: { monthlyFee: hostel.monthlyFee } });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function updateSettings(req, res, next) {
+  try {
+    const { hostelId } = req;
+    const { monthlyFee } = req.body;
+    
+    if (monthlyFee !== undefined && monthlyFee < 0) {
+      return next(new AppError("Monthly fee cannot be negative", 400));
+    }
+
+    const Hostel = require("../models/Hostel");
+    const hostel = await Hostel.findByIdAndUpdate(
+      hostelId,
+      { $set: { monthlyFee: Number(monthlyFee) || 0 } },
+      { new: true }
+    );
+
+    if (!hostel) return next(new AppError("Hostel not found", 404));
+
+    return res.json({ success: true, data: { monthlyFee: hostel.monthlyFee } });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+module.exports = { changePassword, getSettings, updateSettings };
 
