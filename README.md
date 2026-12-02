@@ -151,22 +151,3 @@ New HM/
 
 Backend includes validation middleware. Frontend uses React hooks for state/data fetching.
 
-## 🚧 TODO
-
-See [TODO.md](TODO.md) for planned features.
-
-## 🤝 Contributing
-
-1. Fork the repo
-2. Create feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to branch (`git push origin feature/AmazingFeature`)
-5. Open Pull Request
-
-## 📄 License
-
-This project is licensed under ISC License - see [LICENSE](LICENSE) (add if needed).
-
-## 🙌 Acknowledgments
-
-Built with ❤️ using modern web technologies.
